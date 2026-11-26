@@ -4,5 +4,6 @@
   "enabledCssSnippets": [
     "Minimal Theme cards"
   ],
-  "accentColor": ""
+  "accentColor": "",
+  "showRibbon": true
 }

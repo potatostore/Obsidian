@@ -84,3 +84,10 @@ Loki에 쿼리하는 문법도 PromQL과 닮아있다. 예를 들어 {container=
 5. Grafana에서 Prometheus/Loki를 데이터 소스로 등록하고 대시보드 구성
 
 MySQL/Redis도 각각 전용 익스포터(mysqld_exporter, redis_exporter)를 붙이면 DB/캐시 자체의 상태(커넥션 수, 캐시 히트율 등)까지 같은 방식으로 Prometheus에 노출시켜 모니터링할 수 있다 — 지금 당장은 애플리케이션 메트릭부터 시작하고, 나중에 확장하면 된다.
+
+# 7. 상세 노트 (2026-11-25 실제 구성 후 추가)
+이 노트는 개념 정리이고, 고기서고기 프로젝트에 실제로 구성한 설정·의존성·보는 법은 도구별 노트에 정리했다. 로그 수집기는 위 4-2의 Promtail 대신 Grafana Alloy를 썼고, 부하 도구는 [[nGrinder]] 대신 k6를 썼다.
+- [[Prometheus]] — Spring Boot 의존성(actuator, micrometer-registry-prometheus, hibernate-micrometer), PromQL, 주요 지표
+- [[Grafana]] — Provisioning(데이터 소스·대시보드 자동 등록), 대시보드 읽는 법, Explore
+- [[Loki]] — Alloy 수집 설정, MySQL 슬로우 쿼리 로그, LogQL
+- [[k6]] — 부하 시나리오 작성법, 실행, 결과 해석
