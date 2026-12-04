@@ -56,5 +56,5 @@ RDB의 핵심 요소는 바로 키(Key)이다. key가 중요한 이유는 동일
 
 > [!info]- 🔗 위키 연결
 > - 상위: [[데이터베이스 지도]]
-> - 수업: [[DB]] (3-1)
+> - 수업: [[University/3-1/DB]] (3-1)
 > - 개념: [[SQL]] · [[트랜잭션]] · [[무결성 제약조건]] · [[ORM(Oriented Relational Mapping)|ORM]] · [[Redis]] · [[MongoDB]]
