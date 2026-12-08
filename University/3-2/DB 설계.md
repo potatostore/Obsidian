@@ -943,12 +943,12 @@ FROM Orders;
 - 락을 완화하여 동시성을 높이는 명령어, 사용자가 선택적으로 동시성 제어
 - SET TRANSACTION ISOLATION LEVEL 수준
 
-| 고립 수준 | 오손 읽기 | 반복불가능 읽기 | 유령데이터 읽기 |
-| --- | --- | --- | --- |
-| READ UNCOMMITTED (Level 0) | 발생 | 발생 | 발생 |
-| READ COMMITTED (Level 1) | X | 발생 | 발생 |
-| REPEATABLE READ (Level 2) | X | X | 발생 |
-| SERIALIZABLE (Level 3) | X | X | X |
+| 고립 수준                      | 오손 읽기 | 반복불가능 읽기 | 유령데이터 읽기 |
+| -------------------------- | ----- | -------- | -------- |
+| READ UNCOMMITTED (Level 0) | 발생    | 발생       | 발생       |
+| READ COMMITTED (Level 1)   | X     | 발생       | 발생       |
+| REPEATABLE READ (Level 2)  | X     | X        | 발생       |
+| SERIALIZABLE (Level 3)     | X     | X        | X        |
 ⇒ 위로 갈수록 동시성 높고 고립성 낮음, 아래로 갈수록 동시성 낮고 고립성 높음
 
 - **READ UNCOMMITTED** : 고립 수준이 가장 낮음
@@ -1053,3 +1053,89 @@ FROM Orders;
 > 예 : T1은 체크포인트 전에 COMMIT, T2는 체크포인트 후 COMMIT, T3는 COMMIT 없이 장애
 > 즉시갱신 → T1 작업 X, REDO(T2), UNDO(T3)
 > 지연갱신 → T1, T3 작업 X, REDO(T2)
+
+# 실습. 윈도우 함수
+
+## 1. 개념
+- 윈도우 함수 : 원본 행을 그대로 유지하면서, 각 행 옆에 그룹(또는 범위)의 계산 결과를 붙이는 함수
+- GROUP BY와의 차이 : GROUP BY는 그룹당 1행으로 합쳐 원래 행이 사라짐 / 윈도우 함수는 행 수가 그대로
+⇒ 문제에 "원본 데이터의 모든 행을 유지하면서", "원래 값과 집약 결과를 동시에" → 윈도우 함수
+
+## 2. 문법
+```sql
+함수(인수) OVER ( PARTITION BY 그룹컬럼  ORDER BY 정렬컬럼  프레임 )
+```
+
+| 부분 | 역할 | 생략하면 |
+| --- | --- | --- |
+| PARTITION BY | 계산할 그룹을 나눔 (행은 합치지 않음) | 테이블 전체가 한 그룹 |
+| ORDER BY | 그룹 안에서 행의 순서 | 순서 없음 |
+| 프레임 (ROWS / RANGE) | 현재 행 기준 계산 범위 | ORDER BY 유무에 따라 기본값이 다름 |
+
+- OVER() → 전체 대상, 모든 행에 같은 값
+- OVER(PARTITION BY user_id) → 사용자별로 계산, 같은 사용자 행에 같은 값
+
+## 3. 종류
+| 종류   | 함수                                 | 하는 일                      |
+| ---- | ---------------------------------- | ------------------------- |
+| 집계   | SUM, AVG, COUNT, MAX, MIN          | 그룹 / 프레임의 집계값을 각 행에 붙임    |
+| 순위   | ROW_NUMBER, RANK, DENSE_RANK       | 그룹 안 순서대로 번호, ORDER BY 필수 |
+| 행 순서 | LAG, LEAD, FIRST_VALUE, LAST_VALUE | 다른 행의 값을 가져옴, ORDER BY 필수 |
+
+## 4. 프레임 (ROWS / RANGE)
+- 집계 함수에 ORDER BY를 넣으면 기본 프레임이 "처음 ~ 현재 행" → 누적 계산으로 바뀜
+	- MAX(score) OVER(PARTITION BY category) → 카테고리 전체 최댓값
+	- MAX(score) OVER(PARTITION BY category ORDER BY score) → 누적 최댓값
+- 기본 프레임 = RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+- ROWS : 물리적인 행 단위 → 동점이어도 한 줄씩 누적
+- RANGE : 값 단위 → 동점인 행을 한 덩어리로 동시에 누적
+
+| score (내림차순) | ORDER BY만 (RANGE) | ROWS ~ CURRENT ROW |
+| --- | --- | --- |
+| 81 | 347 | 347 |
+| 78 | 503 | 425 |
+| 78 | 503 | 503 |
+
+- 위치 키워드 : UNBOUNDED PRECEDING(첫 행), n PRECEDING(n행 앞), CURRENT ROW(현재 행), n FOLLOWING(n행 뒤), UNBOUNDED FOLLOWING(마지막 행)
+	- 누적 : ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+	- 이동평균 : ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING (앞 1행 + 나 + 뒤 1행)
+
+## 5. 순위 함수
+| score | ROW_NUMBER | RANK | DENSE_RANK |
+| --- | --- | --- | --- |
+| 81 | 4 | 4 | 4 |
+| 78 | 5 | 5 | 5 |
+| 78 | 6 | 5 | 5 |
+| 64 | 7 | 7 | 6 |
+- ROW_NUMBER : 동점이어도 다른 번호 (동점끼리 순서는 보장 X)
+- RANK : 동점 같은 순위, 다음 순위 건너뜀 (1 2 3 3 5)
+- DENSE_RANK : 동점 같은 순위, 건너뛰지 않음 (1 2 3 3 4)
+- PARTITION BY를 붙이면 그룹마다 1부터 다시 시작
+- "공동 1위도 모두 포함" → RANK / DENSE_RANK
+
+## 6. 행 순서 함수
+- LAG(컬럼, n) : n행 앞의 값 (n 생략 시 1, 없으면 NULL)
+- LEAD(컬럼, n) : n행 뒤의 값
+	- 동점이 있으면 순서가 흔들림 → ORDER BY score DESC, product_id처럼 두 번째 정렬 기준 지정
+- FIRST_VALUE : 프레임의 첫 행 값 → 기본 프레임으로도 그룹의 첫 행
+- LAST_VALUE : 프레임의 마지막 행 값 → ORDER BY가 있으면 기본 프레임 끝이 현재 행이라 **자기 자신**이 나옴
+	⇒ 진짜 마지막 값은 ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING 필수
+
+## 7. 실행 순서
+- FROM → WHERE → GROUP BY → HAVING → 윈도우 함수 → SELECT → ORDER BY
+- WHERE에서 윈도우 함수 결과 사용 불가 → WITH(CTE) / 서브쿼리로 감싼 뒤 바깥에서 WHERE (예 : 순위 1위만)
+- GROUP BY 결과에 윈도우 함수 적용 가능 → SUM(COUNT(*)) OVER() = 그룹별 건수의 전체 합
+	- 안쪽 COUNT(*)는 GROUP BY 집계, 바깥 SUM() OVER()는 그 결과 행들에 대한 윈도우 집계
+
+## 8. 문제 유형 → 사용 함수
+| 문제 표현 | 사용 |
+| --- | --- |
+| 원본 행 유지 + 전체 값 | 집계 OVER() |
+| 원본 행 유지 + 그룹별 값 | 집계 OVER(PARTITION BY …) |
+| 누적 합 / 평균 / 건수 | 집계 OVER(… ORDER BY … ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) |
+| 앞뒤 n행 이동평균 | ROWS BETWEEN n PRECEDING AND n FOLLOWING |
+| 순번 / 순위 | ROW_NUMBER / RANK / DENSE_RANK |
+| 이전 행 / 다음 행 | LAG / LEAD |
+| 그룹의 첫 값 / 마지막 값 | FIRST_VALUE / LAST_VALUE (+ UNBOUNDED FOLLOWING) |
+| 그룹별 건수 옆에 전체 합 | GROUP BY + SUM(COUNT(*)) OVER() |
+| 순위 1인 것만 | CTE로 순위 계산 → 바깥에서 WHERE |
