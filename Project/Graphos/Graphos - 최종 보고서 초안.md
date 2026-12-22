@@ -6,21 +6,19 @@ tags:
 aliases: []
 created: 2026-12-22
 ---
-# Graphos 프로젝트 최종 보고서 마스터 구성안 및 본문 초안
-
 > **사용법**: 이 문서는 프로젝트 최종 보고서(Word / Notion / PDF / PPT) 작성 시 바로 목차와 본문 뼈대로 쓸 수 있도록 구성한 마스터 초안입니다. 각 장에 동봉된 고해상도 차트(charts/fig1~fig5.png)와 정량표([[Graphos - 정량 지표 통합표]], tables/v1_to_v8_all_metrics.csv), 앱 코드 최적화 상세 명세([[Graphos - 앱 코드 최적화 명세]])를 그대로 삽입해 완성할 수 있습니다.
 
 ---
 
-## 1. 프로젝트의 목적 (Project Purpose & Motivation)
+# 1. 프로젝트의 목적 (Project Purpose & Motivation)
 
-### 1-1. 배경 및 문제의식
+## 1-1. 배경 및 문제의식
 스마트폰 보급 이후 개인이 보유한 사진첩 규모는 수천~수만 장으로 폭발했지만, **원하는 과거 사진을 다시 찾는 경험**은 여전히 불편합니다.
 1. **기존 갤러리 검색의 한계**: 날짜·위치·고정된 소수 카테고리(예: "강아지", "음식")에만 의존하여 "기타를 들고 있는 사람", "작년 여름 바다", "스벅 영수증", "3D 프린터"처럼 **복합적인 한국어 자연어·상황·문서 텍스트**를 검색하지 못하거나, 굿노트 필기·카카오톡 캡처 같은 잡음 사진이 대거 섞여 나옵니다.
 2. **클라우드 AI의 프라이버시 및 비용 문제**: Google Photos나 외부 VLM API(GPT/Gemini Vision)에 개인 사진첩 수천 장을 전송하는 방식은 **사생활(신분증·영수증·가족사진·채팅 캡처) 유출 우려**가 크고, 서버 추론·스토리지 비용이 사용자 수에 비례해 폭증합니다.
 3. **기기 종속성 문제**: Apple Intelligence(FoundationModels) 등 OS 최신 내장 AI는 A18+ 칩셋(iPhone 15 Pro/16 이상) 등 최신 기기로 제한되어 범용성이 떨어집니다.
 
-### 1-2. 프로젝트 핵심 목표
+## 1-2. 프로젝트 핵심 목표
 **"외부 서버 통신 0%, 프라이버시 100% 보장, 모든 iOS/Android 기기에서 작동하는 한국어 자연어 온디바이스 사진 검색 앱 Graphos 구축"**
 
 - **100% 오프라인 온디바이스 AI**: 사진 임베딩 추출, 텍스트 쿼리 인코딩, 광학 문자 인식(OCR), 메타데이터 필터링 전 과정을 스마트폰 로컬(Apple Neural Engine / Android ONNX)에서 완결.
@@ -29,9 +27,9 @@ created: 2026-12-22
 
 ---
 
-## 2. 초기 계획 및 아키텍처 전환 (Initial Plan & Architectural Pivot)
+# 2. 초기 계획 및 아키텍처 전환 (Initial Plan & Architectural Pivot)
 
-### 2-1. 초기 설계(v0, 2026년 하반기)의 구조와 한계
+## 2-1. 초기 설계(v0, 2026년 하반기)의 구조와 한계
 프로젝트 초기(Graphos-IOS 초기 구현, NLPService.swift / PhotoToLabelService.swift)는 Apple 기본 프레임워크를 조합한 **2단계 태그 매칭 파이프라인**으로 설계되었습니다:
 1. **인덱싱**: VNClassifyImageRequest(Apple Vision 분류기)로 각 사진에서 고정 1,303개 영어 태그(예: "dog", "bottle", "barcode")를 추출해 DB 저장.
 2. **검색**: 사용자가 자연어를 입력하면 FoundationModels(LanguageModelSession)에 보관함 전체 태그 목록을 프롬프트로 주입해 includedLabels / excludedLabels JSON을 생성한 뒤, DB 태그 문자열 일치로 필터링.
@@ -46,13 +44,13 @@ created: 2026-12-22
 | **④ 텍스트/문서 불가** | 영수증 상호명, 강의 필기, 카톡 대화 내용 검색 불가 | 시각 분류기 단독 사용(OCR 미통합) |
 | **⑤ 크로스플랫폼 불가** | Android 팀과 모델·검색 품질 공유 불가능 | Apple OS 전용 API 종속 |
 
-### 2-2. 핵심 아키텍처 전환 계획 (v1 → v8 로드맵)
+## 2-2. 핵심 아키텍처 전환 계획 (v1 → v8 로드맵)
 위 한계를 근본 해결하기 위해 **오픈-보캐뷸러리 멀티모달 임베딩 + 하이브리드 검색 아키텍처**로 전면 전환했습니다:
 1. **AI 백본 전환**: 고정 태그 분류기 폐기 → 사진과 한국어 문장을 동일 벡터 공간에 매핑하는 **Dual-Encoder SigLIP 2** 채택 (iOS Core ML ANE + Android ONNX 동시 지원).
 2. **도메인 특화 학습 & 지식 증류**: 한국어 실사·랜드마크·음식·문서·영수증 **282,900장** 대규모 코퍼스 구축 → 1.1B 대형 Teacher(SO400M-384) 육성 → 고속 온디바이스 Student(Base-384 / Large-256 / Large-384) 증류.
 3. **하이브리드 검색 엔진**: PhotoKit 네이티브 메타데이터(날짜·스크린샷·즐겨찾기) + SigLIP 2 시각 벡터(vDSP SIMD) + Apple Vision 2단계 스마트 OCR(IDF 희귀도 필터) + 3-Tier 문서 게이트 + 통계 2-Tier 컷오프.
 
-### 2-3. 초기 목표(KPI) vs 최종 달성 결과 대조표
+## 2-3. 초기 목표(KPI) vs 최종 달성 결과 대조표
 
 | 평가 항목 | 초기 목표 (계획) | 최종 달성치 (v8 + Round-8) | 달성 여부 |
 |---|---|---|:---:|
@@ -65,11 +63,11 @@ created: 2026-12-22
 
 ---
 
-## 3. 최적화 총정리 (Optimization Deep Dive)
+# 3. 최적화 총정리 (Optimization Deep Dive)
 
 *(보고서의 핵심 메인 섹션입니다. 4개 축으로 나눠 정량 그래프와 함께 제시하세요.)*
 
-### 3-1. AI 모델 학습 · 데이터 · 지식 증류 최적화 (v1 → v8)
+## 3-1. AI 모델 학습 · 데이터 · 지식 증류 최적화 (v1 → v8)
 
 ![[fig1_v1_to_v8_accuracy_progression.png]]
 
@@ -93,7 +91,7 @@ created: 2026-12-22
    - **PEFT modules_to_save 영구 해결**: v6/v7에서 adapter_model.safetensors가 풀링 헤드·정규화층을 침묵 드롭하던 결함을 modules_to_save=["post_layernorm", "final_layer_norm", "head"]로 영구 해결(저장→재로드 오차 0.00000000).
    - **순수 FP32 손실 + 현실형 중간 길이 쿼리 합성 + Cross-Trajectory Model Soup & Stage-2 Polish**: 4개 계층 전원 역대 최고점 경신 (v8 Teacher 90.397, **v8 Large-384 89.945 (+1.303)**, v8 Large-256 89.869, **v8 Base-384 88.085 (+2.523 vs v6)**).
 
-### 3-2. Core ML ANE 배포 & 양자화 공학
+## 3-2. Core ML ANE 배포 & 양자화 공학
 
 ![[fig4_coreml_ane_parity_and_quantization.png]]
 
@@ -103,7 +101,7 @@ created: 2026-12-22
    - v4의 FLOAT32 우회가 ANE를 꺼뜨려 10배 느려진 문제를, LayerNorm의 스케일 불변성(LN(x/16) == LN(x))을 이용한 **Residual Equivariant Rescaling(1/16)** + **SafeFP16GELUTanh(clamp ±6)** + **SafeFP16LayerNorm(8x/16x)** 으로 해결 → **ANE FP16 10~15× 풀스피드 복원 + Vision 0.9905~0.9921 / Text 0.9998~0.9999 무손실 패리티 달성**.
 3. **실측 기반 Mixed 양자화 채택**: Vision int8_block(32)은 0.9315로 기각, Text int8_block(32)(0.9955)만 적용하는 Mixed 모드로 Large-384를 1,041 MB → 840 MB (-201 MB), Large-256을 1,036 MB → 837 MB (-199 MB)로 경량화.
 
-### 3-3. iOS 앱 코드 & 하이브리드 검색 엔진 최적화 (Round 1 → Round 8)
+## 3-3. iOS 앱 코드 & 하이브리드 검색 엔진 최적화 (Round 1 → Round 8)
 
 ![[fig3_realworld_4200_cutoff_precision.png]]
 > **상세 코드 명세**: [[Graphos - 앱 코드 최적화 명세]] 참조
@@ -118,25 +116,25 @@ created: 2026-12-22
     - 희소 500쿼리 불필요 잡음 ExtraFP **17.36장 → 7.74장 (-55%)** (T1+2 적중률 98.8%)
     - 부재 OOD 10쿼리 오탐 **49~71건 → 19~26건 (-49~63%)**
 
-### 3-4. 크로스플랫폼(Android ONNX) & 무인 CI/CD · 안전 인프라
+## 3-4. 크로스플랫폼(Android ONNX) & 무인 CI/CD · 안전 인프라
 - **Android 지원**: SigLIP 2 양자화 ONNX(W8A32) 추출 및 Android 루트 통합.
 - **무료 macOS Apple Silicon CI/CD (.github/workflows/ios-build.yml)**: Mac 없이 Windows 데스크톱에서도 커밋·디스패치만으로 PyTorch → Core ML 변환 → 코사인 패리티 검증 → Xcode Release 빌드 → Unsigned .ipa 아티팩트까지 전 자동화(6~12분).
 - **장기 무인 학습 안전 인프라**: gpu_safety_watchdog.py(80°C 경고 / 85°C 자동 차단, 전 기간 RTX 5070 Ti 49~56°C 안전 완주), ASRock BIOS AC Power Loss = Power On, Tailscale --unattended, OpenSSH 원격 운영 환경 구축.
 
 ---
 
-## 4. 실패·기각 실험 오답 노트 & 제3자 감사(Cold Audit) 검증 이력
+# 4. 실패·기각 실험 오답 노트 & 제3자 감사(Cold Audit) 검증 이력
 
 *(심사위원이 가장 높이 평가하는 "엔지니어링 성숙도" 증명 섹션입니다.)*
 
-### 4-1. 정량 근거로 기각·교정한 5대 실패 사례
+## 4-1. 정량 근거로 기각·교정한 5대 실패 사례
 1. **v5_hn 최근접 이웃 클러스터링** → OOD 마진 +0.0601 → +0.0389 악화(False Negative 충돌 실증) → Dual-Gate FN-Free + [0.68, 0.79] Semi-Hard로 전환.
 2. **Multi-Crop 6-Crop Late Interaction** → 실측 정답 +0.0000, 오탐 +0.015~+0.049 악화 + 6~100× 비용 증가 → 정량 기각, 대신 576패치 Large-384 단일 패스 고해상도로 해결.
 3. **Vision int8_block(32) 양자화** → Apple Silicon 실측 0.9315 < 0.985 → 기각, Mixed(Vision FP16 + Text int8_block 0.9955) 채택.
 4. **PEFT modules_to_save 미등록 침묵 드롭(v6/v7)** → 재로드 시 -0.44 손실 적발 → modules_to_save 명시 및 0.00000000 패리티 단위 검증 도입.
 5. **autocast(bf16) 내부 FP32 행렬곱 암묵적 다운캐스트(v8)** → float32 @ float32가 bf16으로 내려가 logit_scale=108.5에 양자화 오차를 유발함을 제3자 감사로 적발 → 손실 계산 전량 autocast 블록 외부 순수 FP32로 분리.
 
-### 4-2. 독립 제3자 감사(Cold Third-Party Audit) 4회 수행 이력
+## 4-2. 독립 제3자 감사(Cold Third-Party Audit) 4회 수행 이력
 자신이 작성한 코드의 맹점을 제거하기 위해 독립된 검증 에이전트로 총 4회 냉정 감사를 실시했습니다:
 - **Round 3 (1차 + 사후 교차 감사)**: obtainImageModel NSLock 재진입 데드락, heavyModelLock 미보호 OOM 레이스, EXIF Mirrored 2방향 행렬 부호 오류 적발 및 전량 수정.
 - **Round 5 (미점검 10파일 감사)**: convert_to_coreml.py detect_outlier_start_layer off-by-one(L9→L10), PhotoDetailView 원본 해상도 OOM, SearchingView 비동기 결과 덮어쓰기 레이스 수정.
@@ -145,9 +143,9 @@ created: 2026-12-22
 
 ---
 
-## 5. 앞으로 최적화 가능한 부분 (Future Improvements & Roadmap)
+# 5. 앞으로 최적화 가능한 부분 (Future Improvements & Roadmap)
 
-### 5-1. 단기 개선 과제 (즉시 착수 가능, High ROI)
+## 5-1. 단기 개선 과제 (즉시 착수 가능, High ROI)
 1. **사용자 실사진 앨범 End-to-End 정성·정량 평가**:
    - XM3600 같은 공개 벤치마크를 넘어, 실제 사용자 아이폰 앨범(1,000~5,000장, 개인 일상·전자부품·굿노트·카톡 혼합)에 v8 4종 + Round-8 컷오프를 직접 돌려 **실제 첫 화면 정밀도(Precision@15), 부재 쿼리 0건 통과율, 실전 실패 케이스**를 수집하고 SearchCalibration을 미세 튜닝.
 2. **UI/UX 최종 마감 & PR 4 머지**:
@@ -155,7 +153,7 @@ created: 2026-12-22
 3. **인덱싱 배치 추론(Batch Inference) 가속**:
    - 현재 Core ML ImageEncoder는 shape=(1, 3, H, W) 단건 추론. iOS 18 ANE에서 batch=4~8 배치 추론 모델(또는 MLBatchProvider)을 병렬 공급하면 초기 수천 장 인덱싱 시간을 추가 **1.5~2.2× 단축** 가능.
 
-### 5-2. 중기 개선 과제 (검색 능력의 차원을 넓히는 기능 확장)
+## 5-2. 중기 개선 과제 (검색 능력의 차원을 넓히는 기능 확장)
 1. **GPS 메타데이터 역지오코딩(Reverse Geocoding) & 위치 검색 통합**:
    - PHAsset.location 좌표를 오프라인 한국 행정구역(시/군/구/동·주요 랜드마크) 폴리곤 DB와 매칭해 "제주도 바다", "강남역 카페", "작년 부산 여행"을 0ms 공간 필터 + 시맨틱 검색으로 결합 (현재 날짜·스크린샷·즐겨찾기와 완벽히 동일한 0-마이그레이션 구조!).
 2. **온디바이스 인물·얼굴 클러스터링 (VNDetectFaceRectanglesRequest + Face Embedding)**:
@@ -165,7 +163,7 @@ created: 2026-12-22
 4. **SQLite/Accelerate 벡터 인덱스(HNSW/IVF) 도입**:
    - 현재 수천 장 규모에서는 vDSP_dotpr 선형 스캔이 1~2ms로 충분하지만, 사진이 **5만~10만 장**을 넘어가면 양자화 벡터(PQ/SQ8) 또는 경량 IVF 인덱스로 메모리 점유(10만 × 1024 × 4B = 400 MB → 100 MB)와 검색 지연을 4배 절감 가능.
 
-### 5-3. 장기 개선 과제 (차세대 온디바이스 AI 고도화)
+## 5-3. 장기 개선 과제 (차세대 온디바이스 AI 고도화)
 1. **QAT(Quantization-Aware Training) 기반 INT4 / 6-bit Palettization**:
    - v7에서 사후 양자화(PTQ) Vision int8_block이 0.9315로 하락했던 한계를, **학습 단계에서 가짜 양자화(FakeQuant)를 넣는 QAT**로 극복하면 Large-384를 **450~550 MB** 로 절반 압축하면서도 cos > 0.990을 유지할 수 있음.
 2. **하드웨어/전문 도메인 실제 이미지 데이터셋 보강**:
@@ -177,9 +175,9 @@ created: 2026-12-22
 
 ---
 
-## 6. 보고서 완성도를 높이는 추가 첨부 아이디어 & 심사 Q&A 방어 스크립트
+# 6. 보고서 완성도를 높이는 추가 첨부 아이디어 & 심사 Q&A 방어 스크립트
 
-### 6-1. 보고서에 추가하면 평가 점수가 확 올라가는 4가지 요소
+## 6-1. 보고서에 추가하면 평가 점수가 확 올라가는 4가지 요소
 1. **실기기 아이폰 비교 스크린샷(Before vs After 3쌍)**:
    - ① "3D 프린터" (v3 잡음 다수 → v8 깔끔한 차단/정확 매칭)
    - ② "타이어" (v4 굿노트 행렬 오탐 → v8 문서 오탐 0건)
@@ -190,7 +188,7 @@ created: 2026-12-22
    - GitHub Actions CI Run ID(Run 50666984370 등 6종), Git 커밋 해시(2bcb1f9), GitHub Release(v1.0-models), 학습 하이퍼파라미터 표 명시 → *"말뿐인 수치가 아니라 전부 CI와 코드로 재현 가능한 공학적 결과"* 입증.
 4. **역할 분담 및 개발 타임라인 간트 차트 / 마일스톤 표** (12/13 v1 → 12/21 v8, 43 커밋, 45 학습/평가 스크립트, 37 Swift 파일).
 
-### 6-2. 교수님 / 심사위원 예상 송곳 질문 10선 & 데이터 기반 모범 답변
+## 6-2. 교수님 / 심사위원 예상 송곳 질문 10선 & 데이터 기반 모범 답변
 
 1. **Q. Apple 기본 사진 앱 검색이나 Google Photos와 뭐가 다른가요?**
    - **A.** Google Photos는 사진을 클라우드 서버에 올려야 하므로 프라이버시 우려가 있고 오프라인에서 못 씁니다. Apple 기본 사진 앱은 최신 기기(Apple Intelligence) 의존성이 크고 커스텀 한국어 검색·문서 분리 로직을 제어할 수 없습니다. Graphos는 **100% 오프라인·기기 무관·안드로이드 확장 가능**하며, 한국어 구어체/축약어(스벅, 캡쳐본)와 문서 오탐 차단(Doc Top-5 0.0%)에 특화되었습니다.

@@ -95,3 +95,8 @@ created: 2026-09-25
 - 추가 페이지: [[Graphos - v1~v8 완전 학습 가이드]], [[Graphos - 최종 보고서 초안]], [[Graphos - 정량 지표 통합표]], [[Graphos - 앱 코드 최적화 명세]], [[Graphos - v8 연말 종합 보고서]]
 - 볼트 규칙(tags->aliases->created, organizer.py 호환 해시 제거, 인라인 백틱 제거, 4단계 계층, 위키 연결 콜아웃) 전량 적용 및 자동 검증 완료
 - [[프로젝트]] 허브(Graphos 섹션 신설)와 .wiki/index.md 프로젝트 섹션 갱신. 편집 전 원본은 .obsidian-agent/cache/wiki-backup/2026-12-22/에 백업
+
+## [2026-12-22] schema | RULE_TEXTBOOK_HIERARCHY 최상단 중복 제목 금지 및 대단원 H1 규칙 명문화
+- 사용자 피드백에 따라 .obsidian-agent/formatting_rules.md와 .claude/CLAUDE.md에 최상단 파일명 중복 H1 금지 원칙을 명문화함 (Obsidian이 파일명을 제목으로 표시하므로 # 목차와 각 장/파트 대단원을 모두 # 으로 시작하고 하위를 ## -> ### -> #### 로 전개)
+- Project/Graphos/ 5개 문서 전체에 동일 규칙을 즉시 반영 (중복 첫 H1 제거 + 모든 장/파트를 H1 기준으로 한 단계 승격, 계층 건너뜀 0건 검증)
+- 편집 전 .obsidian-agent/formatting_rules.md와 .claude/CLAUDE.md 원본은 .obsidian-agent/cache/wiki-backup/2026-12-22/에 백업

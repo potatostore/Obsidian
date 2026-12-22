@@ -6,8 +6,6 @@ tags:
 aliases: []
 created: 2026-12-22
 ---
-# Graphos 온디바이스 한국어 멀티모달 사진 검색 AI — v1 → v8 연말 최종 종합 보고서
-
 - **작성일**: 2026-12-21 06:00 KST (연장 마감: 2026-12-21 오전 10:00 KST 대비 **4시간 안전 여유 완주**)
 - **학습 하드웨어**: NVIDIA RTX 5070 Ti (16 GB VRAM), 전 기간 49~56°C 안전 완주, 종료 후 **25°C / 24.7W / 1%** 완전 냉각 및 워치독 종료 완료
 - **iOS 타깃**: 100% 오프라인 온디바이스 Core ML (Apple Neural Engine FP16 / Mixed INT8-Block) + Apple Vision OCR + PhotoKit 네이티브 메타데이터 + Round-8 정밀 2-Tier 하이브리드 검색
@@ -17,13 +15,13 @@ created: 2026-12-22
 
 ---
 
-## 1. Executive Summary — v8 전면 돌파구 (4개 계층 전원 신기록)
+# 1. Executive Summary — v8 전면 돌파구 (4개 계층 전원 신기록)
 
 v7 완주 직후 4,200장 혼합 보관함 정량 진단(calibrate_round8_cutoff.py)에서 포착한 3대 잔여 병목 — **① 부재·하드웨어·문서·조합형(Compositional) 쿼리 오탐(OrigAbs10 FP = 49~71, Rare ExtraFP = 17.4~17.9) ② 고해상도 384px 계층(Teacher SO400M-384, Student Large-384 576패치)의 v7 미적용 및 PEFT Head 미저장 결함 ③ 짧은(3자)·긴(35자) 캡션 간 중간 길이 한국어 검색어 공백** — 을 해결하기 위해 34시간 풀사이클 **Graphos v8 마라톤**을 수행했습니다.
 
 그 결과 **Teacher(SO400M-384), 플래그십(Large-384 576패치), 고속 일상(Large-256), 초경량(Base-384) 4개 모델 전 계열이 역대 최고점**을 경신했고, 4,200장 실전 컷오프 벤치마크에서 **부재 쿼리 오탐 -49~63%, 희소 쿼리 불필요 잡음(ExtraFP) -46~55%, 문서 오탐 0건**을 동시에 달성했습니다.
 
-### 최종 v8 4대 모델 vs v7 / v6 / Zero-Shot 종합 성적표
+## 최종 v8 4대 모델 vs v7 / v6 / Zero-Shot 종합 성적표
 
 | 모델 | .ipa 용량 | Core ML ANE 패리티 (Vis / Txt) | **Master Score** | **XM3600 R@1** | **XM3600 R@10** | **XM3600 S@10** | **P100 R@5** | **EvalNR R@10 / S@5** | **Doc-AUROC / FPR12 / Top5** | **아이폰 OOD / GN_t** |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -39,7 +37,7 @@ v7 완주 직후 4,200장 혼합 보관함 정량 진단(calibrate_round8_cutoff
 
 ---
 
-## 2. v8 5대 핵심 기술 혁신 (Autopsy → 아키텍처 해결)
+# 2. v8 5대 핵심 기술 혁신 (Autopsy → 아키텍처 해결)
 
 1. **+64 Compositional & Curated Real-World OOD Hard-Negative Text Bank (src/v8_hard_negatives.py)**:
    - **원인 규명**: v7 4,200장 오탐 해부 결과 "3D 프린터"가 일반 복사기/부품에 0.166, "전기 납땜 인두기"가 전선 만지는 남성에 0.150, "라즈베리파이 GPIO 핀"이 라즈베리 생크림 디저트에 0.149(어휘 단축 함정), "태블릿 스타일러스 펜"이 닌텐도·볼펜에 0.141(Bag-of-Words 조합 실패)로 반응하는 현상을 규명.
@@ -61,7 +59,7 @@ v7 완주 직후 4,200장 혼합 보관함 정량 진단(calibrate_round8_cutoff
 
 ---
 
-## 3. 4,200장 혼합 보관함 실전 정밀도·재현율 검증 (v7 vs v8 + R8_balanced)
+# 3. 4,200장 혼합 보관함 실전 정밀도·재현율 검증 (v7 vs v8 + R8_balanced)
 
 3,600장 국제 실사(XM3600-KO) + 600장 문서/필기/영수증(eval_ood_v6) 혼합 보관함에서 광범위 쿼리(13종), 희소 1:1 쿼리(500종), 부재/하드웨어 OOD 쿼리(원본 10종 + 순수 부재 10종)를 측정한 결과입니다:
 
@@ -80,7 +78,7 @@ v7 완주 직후 4,200장 혼합 보관함 정량 진단(calibrate_round8_cutoff
 
 ---
 
-## 4. v8 완제품 Core ML ANE .ipa 6종 빌드 검증 & 실기기 설치 추천 가이드
+# 4. v8 완제품 Core ML ANE .ipa 6종 빌드 검증 & 실기기 설치 추천 가이드
 
 저장 위치: C:\Users\minjun\Desktop\Graphos-AI-IPA\v8_final\ (전량 macOS Apple Silicon Xcode Release CI GREEN 통과)
 
@@ -95,7 +93,7 @@ v7 완주 직후 4,200장 혼합 보관함 정량 진단(calibrate_round8_cutoff
 
 ---
 
-## 5. v1 → v8 전체 개발 마일스톤 요약 (2026-12-13 ~ 2026-12-21)
+# 5. v1 → v8 전체 개발 마일스톤 요약 (2026-12-13 ~ 2026-12-21)
 
 | 세대 | 날짜 | 핵심 돌파구 | 대표 성적 |
 |---|---|---|---|
