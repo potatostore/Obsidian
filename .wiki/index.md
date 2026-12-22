@@ -47,6 +47,11 @@ LLM이 관리하는 위키 목록. 질문에 답할 때 여기서 시작한다. 
 - [[Drawthon - API 명세서]] — drawthon_t1_backend API 17개 (인증·공고·지도), 회원 role 기반 권한 실측, DTO 필드, 테이블
 - [[Drawthon - MVP 시나리오]] — 관리자 공고 등록 → 봉사자 신청·철회 → 관리자 수정·삭제 흐름과 분기, 예외 흐름, 아직 없는 기능
 - [[Drawthon - TODO]] — 미착수 작업을 도메인별(공통·공고·팀·지도·문서)로 정리: 리워드 2종, 공고 좌표·카카오맵, 팀 브랜치 merge·QR 제거, 결정 필요 항목
+- [[Graphos - v1~v8 완전 학습 가이드]] — 학부 인공지능(Ch07~11)에서 SigLIP 2, LoRA, 지식 증류, Core ML ANE, iOS 하이브리드 검색 엔진까지 원리 해설과 셀프 퀴즈
+- [[Graphos - 최종 보고서 초안]] — 프로젝트 목적, 초기 계획(FoundationModels/VNClassifyImageRequest) 전환, v1~v8 최적화, 기각 실험 오답 노트, 향후 개선 로드맵, 심사 Q&A 10선
+- [[Graphos - 정량 지표 통합표]] — Zero-Shot~v8 모델 성능, 4,200장 실전 컷오프, 데이터셋 282.9k, Core ML CI 빌드 재현성 통합표
+- [[Graphos - 앱 코드 최적화 명세]] — Graphos-IOS 37개 Swift 파일과 convert_to_coreml.py의 Round 1~8 메모리·속도·검색 정밀도·제3자 감사 수정 명세
+- [[Graphos - v8 연말 종합 보고서]] — Graphos v8 4개 계층 전원 신기록과 6종 Core ML ANE IPA 빌드·실기기 추천 가이드
 
 ## 경험
 ### 개발·협업

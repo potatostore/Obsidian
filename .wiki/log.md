@@ -89,3 +89,9 @@ created: 2026-09-25
 - 사용자 요청으로 [[웹프로그래밍]] 노트 뒤쪽(위키 연결 callout 앞)에 기말고사 최종 정리본을 추가함. TOP 10 실수, 변수·연산자, 조건문·반복문, 함수·스코프, 이벤트·객체, DOM, 웹 서버, 헷갈리는 쌍, 체크리스트로 구성
 - 백틱과 꺾쇠 없이 작성(코드는 코드 블록만). 편집 전 원본은 .obsidian-agent/cache/wiki-backup/2026-12-14/에 백업
 
+
+## [2026-12-22] ingest | Project/Graphos 5개 문서 및 차트 5종
+- 사용자 요청으로 Project/Graphos/에 5개 위키 페이지(type/project, domain/data-ai)와 Images/Graphos/ 차트 5종(fig1~fig5) 및 tables/v1_to_v8_all_metrics.csv 추가
+- 추가 페이지: [[Graphos - v1~v8 완전 학습 가이드]], [[Graphos - 최종 보고서 초안]], [[Graphos - 정량 지표 통합표]], [[Graphos - 앱 코드 최적화 명세]], [[Graphos - v8 연말 종합 보고서]]
+- 볼트 규칙(tags->aliases->created, organizer.py 호환 해시 제거, 인라인 백틱 제거, 4단계 계층, 위키 연결 콜아웃) 전량 적용 및 자동 검증 완료
+- [[프로젝트]] 허브(Graphos 섹션 신설)와 .wiki/index.md 프로젝트 섹션 갱신. 편집 전 원본은 .obsidian-agent/cache/wiki-backup/2026-12-22/에 백업
