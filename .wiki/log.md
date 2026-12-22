@@ -100,3 +100,8 @@ created: 2026-09-25
 - 사용자 피드백에 따라 .obsidian-agent/formatting_rules.md와 .claude/CLAUDE.md에 최상단 파일명 중복 H1 금지 원칙을 명문화함 (Obsidian이 파일명을 제목으로 표시하므로 # 목차와 각 장/파트 대단원을 모두 # 으로 시작하고 하위를 ## -> ### -> #### 로 전개)
 - Project/Graphos/ 5개 문서 전체에 동일 규칙을 즉시 반영 (중복 첫 H1 제거 + 모든 장/파트를 H1 기준으로 한 단계 승격, 계층 건너뜀 0건 검증)
 - 편집 전 .obsidian-agent/formatting_rules.md와 .claude/CLAUDE.md 원본은 .obsidian-agent/cache/wiki-backup/2026-12-22/에 백업
+
+## [2026-12-22] ingest | Graphos 실사용 아이폰 앨범 577장 평가지표·실측 보고서
+- 추가: `Project/Graphos/Graphos - 실사용 아이폰 앨범 평가지표 및 실측 보고서.md`, `Project/Graphos/tables/real_album_577_benchmark.csv`, `Images/Graphos/fig6~fig9_*.png` 4종
+- 실사용 개인 앨범 577장·31개 쿼리·7개 모델(Zero-Shot → v3 → v6 → v8) 블라인드 TREC 풀링 실측 결과 및 8대 앱 체감 평가지표 해설 반영 (개인 사진·파일명·PII 전면 제외, 익명 집계 수치만 수록)
+- 갱신: `Hub/프로젝트.md`, `.wiki/index.md`

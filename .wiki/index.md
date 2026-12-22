@@ -52,6 +52,7 @@ LLM이 관리하는 위키 목록. 질문에 답할 때 여기서 시작한다. 
 - [[Graphos - 정량 지표 통합표]] — Zero-Shot~v8 모델 성능, 4,200장 실전 컷오프, 데이터셋 282.9k, Core ML CI 빌드 재현성 통합표
 - [[Graphos - 앱 코드 최적화 명세]] — Graphos-IOS 37개 Swift 파일과 convert_to_coreml.py의 Round 1~8 메모리·속도·검색 정밀도·제3자 감사 수정 명세
 - [[Graphos - v8 연말 종합 보고서]] — Graphos v8 4개 계층 전원 신기록과 6종 Core ML ANE IPA 빌드·실기기 추천 가이드
+- [[Graphos - 실사용 아이폰 앨범 평가지표 및 실측 보고서]] — 실사용 아이폰 앨범 577장·31개 쿼리·7개 모델 블라인드 TREC 실측, 8대 앱 체감 평가지표(nDCG@10·mAP·문서 혼입률·Round-8 F1·부재 거절률)와 차트 4종
 
 ## 경험
 ### 개발·협업
