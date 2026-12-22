@@ -6,6 +6,8 @@ tags:
 aliases: []
 created: 2026-12-22
 ---
+> **문서 목적**: Graphos 온디바이스 한국어 멀티모달 사진 검색 AI의 v1 → v8 전 세대 학습 결과, 4,200장 실전 컷오프 검증, iOS Round-8 최종 빌드(.ipa 6종) 및 연말 제출용 종합 성과를 요약한 최종 기술 보고서입니다.
+
 - **작성일**: 2026-12-21 06:00 KST (연장 마감: 2026-12-21 오전 10:00 KST 대비 **4시간 안전 여유 완주**)
 - **학습 하드웨어**: NVIDIA RTX 5070 Ti (16 GB VRAM), 전 기간 49~56°C 안전 완주, 종료 후 **25°C / 24.7W / 1%** 완전 냉각 및 워치독 종료 완료
 - **iOS 타깃**: 100% 오프라인 온디바이스 Core ML (Apple Neural Engine FP16 / Mixed INT8-Block) + Apple Vision OCR + PhotoKit 네이티브 메타데이터 + Round-8 정밀 2-Tier 하이브리드 검색

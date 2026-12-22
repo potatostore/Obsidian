@@ -6,7 +6,7 @@ tags:
 aliases: []
 created: 2026-12-22
 ---
-> **사용법**: 이 문서는 프로젝트 최종 보고서(Word / Notion / PDF / PPT) 작성 시 바로 목차와 본문 뼈대로 쓸 수 있도록 구성한 마스터 초안입니다. 각 장에 동봉된 고해상도 차트(charts/fig1~fig5.png)와 정량표([[Graphos - 정량 지표 통합표]], tables/v1_to_v8_all_metrics.csv), 앱 코드 최적화 상세 명세([[Graphos - 앱 코드 최적화 명세]])를 그대로 삽입해 완성할 수 있습니다.
+> **사용법**: 이 문서는 프로젝트 최종 보고서(Word / Notion / PDF / PPT) 작성 시 바로 목차와 본문 뼈대로 쓸 수 있도록 구성한 마스터 초안입니다. 각 장에 동봉된 고해상도 차트(Images/Graphos/fig1~fig5.png)와 정량표([[Graphos - 정량 지표 통합표]], tables/v1_to_v8_all_metrics.csv), 앱 코드 최적화 상세 명세([[Graphos - 앱 코드 최적화 명세]])를 그대로 삽입해 완성할 수 있습니다.
 
 ---
 
